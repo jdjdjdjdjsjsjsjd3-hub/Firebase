@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "439007570395",
+    "project_id": "fir-33891",
+    "storage_bucket": "fir-33891.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:439007570395:android:19b5d098924941fa6edffe",
+        "android_client_info": {
+          "package_name": "com.example.pegadinha"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBB7OUqdIeYYx5SFE90vfNwQCGaMvnCCiI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
