@@ -1,4 +1,4 @@
-package com.example.pegadinha
+ package com.example.pegadinha
 
 import android.app.Service
 import android.content.Intent
@@ -7,6 +7,7 @@ import android.net.Uri
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
@@ -26,7 +27,6 @@ class PrankOverlayService : Service() {
     }
 
     private fun showOverlay(videoName: String) {
-        // Se já tiver um overlay aberto, fecha antes de abrir outro
         if (overlayView != null) closeOverlay()
 
         windowManager = getSystemService(WINDOW_SERVICE) as WindowManager
@@ -36,13 +36,20 @@ class PrankOverlayService : Service() {
 
         val overlayType = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
 
+        // Tamanho do pop-up em dp, convertido pra pixels (ajuste os números pra
+        // deixar maior ou menor)
+        val density = resources.displayMetrics.density
+        val widthPx = (240 * density).toInt()
+        val heightPx = (320 * density).toInt()
+
         val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
+            widthPx,
+            heightPx,
             overlayType,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT
         )
+        params.gravity = Gravity.CENTER
 
         windowManager.addView(overlayView, params)
 
@@ -50,7 +57,6 @@ class PrankOverlayService : Service() {
         val videoId = resources.getIdentifier(videoName, "raw", packageName)
 
         if (videoId == 0) {
-            // Vídeo não encontrado em res/raw - fecha pra não travar tela preta
             closeOverlay()
             return
         }
@@ -67,14 +73,12 @@ class PrankOverlayService : Service() {
             true
         }
 
-        // Toque na tela também fecha, caso queira permitir pular
         overlayView!!.setOnClickListener {
             closeOverlay()
         }
 
         videoView.start()
 
-        // Trava de segurança: fecha sozinho no máximo em 30s mesmo se algo travar
         safetyTimeout = Runnable { closeOverlay() }
         handler.postDelayed(safetyTimeout!!, 30_000)
     }
