@@ -12,11 +12,8 @@ class CreateRoomActivity : AppCompatActivity() {
     private lateinit var binding: ActivityCreateRoomBinding
     private lateinit var roomCode: String
 
-    // Lista de vídeos disponíveis: nome de exibição -> nome do arquivo em res/raw (sem extensão)
     private val videos = listOf(
         "Meme 1" to "meme1"
-        // Adicione mais linhas aqui quando colocar outros vídeos em res/raw,
-        // ex: "Meme 2" to "meme2"
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -27,8 +24,8 @@ class CreateRoomActivity : AppCompatActivity() {
         roomCode = generateRoomCode()
         binding.tvRoomCode.text = "Código da sala: $roomCode"
 
-        // Garante que a sala existe no Firebase antes de qualquer disparo
-        FirebaseDatabase.getInstance().getReference("salas").child(roomCode)
+        FirebaseDatabase.getInstance(Constants.FIREBASE_DATABASE_URL)
+            .getReference("salas").child(roomCode)
             .child("criada_em").setValue(System.currentTimeMillis())
 
         val adapter = ArrayAdapter(
@@ -45,11 +42,9 @@ class CreateRoomActivity : AppCompatActivity() {
     }
 
     private fun dispararVideo(videoFileName: String) {
-        val ref = FirebaseDatabase.getInstance().getReference("salas")
-            .child(roomCode).child("comando")
+        val ref = FirebaseDatabase.getInstance(Constants.FIREBASE_DATABASE_URL)
+            .getReference("salas").child(roomCode).child("comando")
 
-        // Usa timestamp junto pra garantir que o Firebase dispare o evento
-        // mesmo se a pessoa escolher o mesmo vídeo duas vezes seguidas
         val payload = mapOf(
             "video" to videoFileName,
             "timestamp" to System.currentTimeMillis()
@@ -58,7 +53,7 @@ class CreateRoomActivity : AppCompatActivity() {
     }
 
     private fun generateRoomCode(): String {
-        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789" // sem caracteres ambíguos
+        val chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
         return (1..5).map { chars[Random.nextInt(chars.length)] }.joinToString("")
     }
 }
