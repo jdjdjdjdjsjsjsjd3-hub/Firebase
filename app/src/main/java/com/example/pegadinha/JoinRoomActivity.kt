@@ -36,8 +36,6 @@ class JoinRoomActivity : AppCompatActivity() {
 
     private fun checarPermissaoEEntrar(code: String) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            // Leva o usuário até a tela nativa do Android pra ativar a permissão.
-            // Essa tela é sempre visível e exige toque manual do dono do aparelho.
             Toast.makeText(
                 this,
                 "Ative a permissão 'Exibir sobre outros apps' para continuar",
@@ -55,7 +53,6 @@ class JoinRoomActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        // Quando volta da tela de permissão, tenta de novo se já tinha um código digitado
         val code = binding.etRoomCode.text.toString().trim().uppercase()
         if (!listening && code.isNotEmpty() &&
             (Build.VERSION.SDK_INT < Build.VERSION_CODES.M || Settings.canDrawOverlays(this))
@@ -70,13 +67,14 @@ class JoinRoomActivity : AppCompatActivity() {
 
         binding.tvStatus.text = "Conectado à sala $code. Aguardando..."
 
-        val ref = FirebaseDatabase.getInstance().getReference("salas").child(code).child("comando")
+        val ref = FirebaseDatabase.getInstance(Constants.FIREBASE_DATABASE_URL)
+            .getReference("salas").child(code).child("comando")
+
         ref.addValueEventListener(object : ValueEventListener {
             override fun onDataChange(snapshot: DataSnapshot) {
                 val videoName = snapshot.child("video").getValue(String::class.java) ?: return
                 val timestamp = snapshot.child("timestamp").getValue(Long::class.java) ?: 0
 
-                // Evita repetir o mesmo vídeo ao reabrir o app ou reconectar
                 if (timestamp <= lastTimestamp) return
                 lastTimestamp = timestamp
 
