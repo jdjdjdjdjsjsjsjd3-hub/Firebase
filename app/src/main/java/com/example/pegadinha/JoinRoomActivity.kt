@@ -8,15 +8,10 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
 import com.example.pegadinha.databinding.ActivityJoinRoomBinding
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.FirebaseDatabase
-import com.google.firebase.database.ValueEventListener
 
 class JoinRoomActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityJoinRoomBinding
-    private var lastTimestamp: Long = 0
     private var listening = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -65,27 +60,17 @@ class JoinRoomActivity : AppCompatActivity() {
         if (listening) return
         listening = true
 
-        binding.tvStatus.text = "Conectado à sala $code. Aguardando..."
+        binding.tvStatus.text =
+            "Conectado à sala $code.\nPode fechar o app — a escuta continua rodando " +
+            "em segundo plano (veja a notificação)."
 
-        val ref = FirebaseDatabase.getInstance(Constants.FIREBASE_DATABASE_URL)
-            .getReference("salas").child(code).child("comando")
+        val serviceIntent = Intent(this, ListenerService::class.java)
+        serviceIntent.putExtra("room_code", code)
 
-        ref.addValueEventListener(object : ValueEventListener {
-            override fun onDataChange(snapshot: DataSnapshot) {
-                val videoName = snapshot.child("video").getValue(String::class.java) ?: return
-                val timestamp = snapshot.child("timestamp").getValue(Long::class.java) ?: 0
-
-                if (timestamp <= lastTimestamp) return
-                lastTimestamp = timestamp
-
-                val serviceIntent = Intent(this@JoinRoomActivity, PrankOverlayService::class.java)
-                serviceIntent.putExtra("video_name", videoName)
-                startService(serviceIntent)
-            }
-
-            override fun onCancelled(error: DatabaseError) {
-                Toast.makeText(this@JoinRoomActivity, "Erro: ${error.message}", Toast.LENGTH_SHORT).show()
-            }
-        })
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            startForegroundService(serviceIntent)
+        } else {
+            startService(serviceIntent)
+        }
     }
 }
