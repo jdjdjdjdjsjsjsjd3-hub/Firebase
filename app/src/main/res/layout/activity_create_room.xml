@@ -17,6 +17,13 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:text="Compartilhe esse código com quem vai receber a pegadinha."
+        android:layout_marginBottom="8dp" />
+
+    <Button
+        android:id="@+id/btnNovaSala"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Gerar novo código"
         android:layout_marginBottom="24dp" />
 
     <TextView
