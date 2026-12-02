@@ -13,7 +13,8 @@ class CreateRoomActivity : AppCompatActivity() {
     private lateinit var roomCode: String
 
     private val videos = listOf(
-        "Meme 1" to "meme1"
+        "Hamood habibi" to "meme1",
+        "Gordo dançando" to "meme2"
     )
 
     companion object {
