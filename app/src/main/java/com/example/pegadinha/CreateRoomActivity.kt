@@ -16,17 +16,24 @@ class CreateRoomActivity : AppCompatActivity() {
         "Meme 1" to "meme1"
     )
 
+    companion object {
+        const val PREFS_NAME = "pegadinha_prefs"
+        const val KEY_ROOM_CODE_CONTROLADOR = "room_code_controlador"
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityCreateRoomBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        roomCode = generateRoomCode()
-        binding.tvRoomCode.text = "Código da sala: $roomCode"
+        val prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE)
 
-        FirebaseDatabase.getInstance(Constants.FIREBASE_DATABASE_URL)
-            .getReference("salas").child(roomCode)
-            .child("criada_em").setValue(System.currentTimeMillis())
+        roomCode = prefs.getString(KEY_ROOM_CODE_CONTROLADOR, null) ?: generateRoomCode().also {
+            prefs.edit().putString(KEY_ROOM_CODE_CONTROLADOR, it).apply()
+        }
+
+        atualizarTextoCodigo()
+        garantirSalaNoFirebase()
 
         val adapter = ArrayAdapter(
             this,
@@ -39,6 +46,23 @@ class CreateRoomActivity : AppCompatActivity() {
             val videoFileName = videos[position].second
             dispararVideo(videoFileName)
         }
+
+        binding.btnNovaSala.setOnClickListener {
+            roomCode = generateRoomCode()
+            prefs.edit().putString(KEY_ROOM_CODE_CONTROLADOR, roomCode).apply()
+            atualizarTextoCodigo()
+            garantirSalaNoFirebase()
+        }
+    }
+
+    private fun atualizarTextoCodigo() {
+        binding.tvRoomCode.text = "Código da sala: $roomCode"
+    }
+
+    private fun garantirSalaNoFirebase() {
+        FirebaseDatabase.getInstance(Constants.FIREBASE_DATABASE_URL)
+            .getReference("salas").child(roomCode)
+            .child("criada_em").setValue(System.currentTimeMillis())
     }
 
     private fun dispararVideo(videoFileName: String) {
